@@ -90,6 +90,11 @@ public class TestCompiler extends TestCase {
         "Zone   Asia/Dubai  3:41:12 -   LMT 1920\r\n" +
         "            4:00    -   %z\r\n";
 
+    // the zone name is a relative path that climbs out of the destination directory
+    static final String ESCAPING_ZONE_FILE =
+        "Zone   ../joda-escaped-zone  3:41:12 -   LMT 1920\n" +
+        "            4:00    -   %z\n";
+
     private DateTimeZone originalDateTimeZone = null;
 
     public TestCompiler(String name) {
@@ -173,6 +178,27 @@ public class TestCompiler extends TestCase {
         assertEquals(false, tz.isFixed());
         TestBuilder.testForwardTransitions(tz, TestBuilder.ASIA_DUBAI_DATA);
         TestBuilder.testReverseTransitions(tz, TestBuilder.ASIA_DUBAI_DATA);
+    }
+
+    public void testCompileOnZoneIdOutsideDestination() throws Exception {
+        File srcDir = createDataFile(ESCAPING_ZONE_FILE);
+        File destDir = makeTempDir();
+        File escaped = new File(destDir.getParentFile(), "joda-escaped-zone");
+        escaped.delete();
+        escaped.deleteOnExit();
+        try {
+            ZoneInfoCompiler.main(new String[] {
+                "-src", srcDir.getAbsolutePath(),
+                "-dst", destDir.getAbsolutePath(),
+                "tzdata"
+            });
+            fail("Expected an IOException");
+        } catch (IOException ex) {
+            assertEquals(true, ex.getMessage().indexOf("../joda-escaped-zone") >= 0);
+        } finally {
+            deleteOnExit(destDir);
+        }
+        assertEquals(false, escaped.exists());
     }
 
     private Provider compileAndLoad(String data) throws Exception {

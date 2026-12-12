@@ -9,8 +9,21 @@
 
     <!-- types are add, fix, remove, update -->
     <release version="2.15.2" date="UNRELEASED" description="v2.15.2">
-      <action dev="jodastephen" type="fix">
+      <action dev="Keerthana-64" type="fix">
         Avoid dodgy time-zone data from accessing incorrect directories.
+        Fixes #852.
+      </action>
+      <action dev="aosen-xiong" type="fix">
+        Read instance variable once during lazy initialization.
+        Fixes #843.
+      </action>
+      <action dev="curforever" type="fix">
+        Preserve Islamic chronology leap-year patterns when changing zones.
+        Fixes #845.
+      </action>
+      <action dev="akashchamp" type="fix">
+        Keep sign of negative fractional seconds in PeriodFormatter Writer output.
+        Fixes #849.
       </action>
     </release>
     <release version="2.15.1" date="2026-10-28" description="v2.15.1">

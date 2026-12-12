@@ -548,6 +548,13 @@ public class ZoneInfoCompiler {
             System.out.println("Writing " + tz.getID());
         }
         File file = new File(outputDir, tz.getID());
+        String dirPath = outputDir.getCanonicalPath();
+        if (!dirPath.endsWith(File.separator)) {
+            dirPath = dirPath + File.separator;
+        }
+        if (!file.getCanonicalPath().startsWith(dirPath)) {
+            throw new IOException("Zone id resolves outside the destination directory: " + tz.getID());
+        }
         if (!file.getParentFile().exists()) {
             file.getParentFile().mkdirs();
         }

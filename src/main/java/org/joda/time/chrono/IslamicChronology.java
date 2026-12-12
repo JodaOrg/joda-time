@@ -240,7 +240,9 @@ public final class IslamicChronology extends BasicChronology {
      */
     private Object readResolve() {
         Chronology base = getBase();
-        return base == null ? getInstanceUTC() : getInstance(base.getZone());
+        return base == null ?
+                getInstance(DateTimeZone.UTC, iLeapYears) :
+                getInstance(base.getZone(), iLeapYears);
     }
 
     //-----------------------------------------------------------------------

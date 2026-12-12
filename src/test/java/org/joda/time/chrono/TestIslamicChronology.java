@@ -15,6 +15,10 @@
  */
 package org.joda.time.chrono;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -171,6 +175,23 @@ public class TestIslamicChronology extends TestCase {
 
     public void testDateConversionsIndian() {
         assertDateConversions(IslamicChronology.LEAP_YEAR_INDIAN, new int[] {2, 5, 8, 10, 13, 16, 19, 21, 24, 27, 29});
+    }
+
+    public void testSerializationIndian() throws Exception {
+        LocalDate test = new LocalDate(8, 12, 30,
+                IslamicChronology.getInstance(DateTimeZone.UTC, IslamicChronology.LEAP_YEAR_INDIAN));
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(baos);
+        oos.writeObject(test);
+        oos.close();
+
+        ObjectInputStream ois = new ObjectInputStream(
+                new ByteArrayInputStream(baos.toByteArray()));
+        LocalDate result = (LocalDate) ois.readObject();
+        ois.close();
+
+        assertEquals(test, result);
     }
 
     public void testWithUTCHabashAlHasib() {

@@ -175,17 +175,17 @@ public class TestCompiler extends TestCase {
         DateTimeZone tz = provider.getZone("Asia/Dubai");
 
         assertEquals("Asia/Dubai", tz.getID());
-        assertEquals(false, tz.isFixed());
+        assertFalse(tz.isFixed());
         TestBuilder.testForwardTransitions(tz, TestBuilder.ASIA_DUBAI_DATA);
         TestBuilder.testReverseTransitions(tz, TestBuilder.ASIA_DUBAI_DATA);
     }
 
     public void testCompileOnZoneIdOutsideDestination() throws Exception {
         File srcDir = createDataFile(ESCAPING_ZONE_FILE);
-        File destDir = makeTempDir();
+        File tempDir = makeTempDir();
+        File destDir = new File(tempDir, "dest");
+        assertTrue(destDir.mkdirs());
         File escaped = new File(destDir.getParentFile(), "joda-escaped-zone");
-        escaped.delete();
-        escaped.deleteOnExit();
         try {
             ZoneInfoCompiler.main(new String[] {
                 "-src", srcDir.getAbsolutePath(),
@@ -194,11 +194,11 @@ public class TestCompiler extends TestCase {
             });
             fail("Expected an IOException");
         } catch (IOException ex) {
-            assertEquals(true, ex.getMessage().indexOf("../joda-escaped-zone") >= 0);
+            assertTrue(ex.getMessage().contains("../joda-escaped-zone"));
         } finally {
-            deleteOnExit(destDir);
+            deleteOnExit(tempDir);
         }
-        assertEquals(false, escaped.exists());
+        assertFalse(escaped.exists());
     }
 
     private Provider compileAndLoad(String data) throws Exception {

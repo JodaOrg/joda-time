@@ -3,19 +3,23 @@ name: Release
 on:
   push:
     tags:
-      - 'release*'
+      - 'release'
+      - 'release[0-9]'
+      - 'release[0-9][0-9]'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read  # all pushes authenticate with PERSONAL_GITHUB_TOKEN, not GITHUB_TOKEN
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
-      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  #v4.2.2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        # a PAT is required because pushes authenticated with GITHUB_TOKEN do not trigger
+        # workflows, and the websiterelease tag pushed below must start the Website workflow
         token: ${{ secrets.PERSONAL_GITHUB_TOKEN }}
         ref: "main"
         fetch-tags: true
@@ -26,11 +30,10 @@ jobs:
         git config --global user.email "scolebourne@joda.org"
 
     - name: Set up JDK
-      uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12  #v4.7.0
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         java-version: 8
         distribution: 'temurin'
-        cache: 'maven'
 
     - name: Maven version
       run: |
@@ -60,9 +63,10 @@ jobs:
         git tag websiterelease
         git push origin websiterelease
 
-    # delete the initiating tag, but not if the build is manually initialized by workflow_dispatch
     - name: Delete release tag
-      if: "always() && github.ref != 'refs/heads/main'"
+      if: always() && startsWith(github.ref, 'refs/tags/')
+      env:
+        GH_TOKEN: ${{ secrets.PERSONAL_GITHUB_TOKEN }}
       run: |
-        git tag --delete "${GITHUB_REF_NAME}" || true
-        git push --delete origin "${GITHUB_REF_NAME}" || true
+        gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$GITHUB_REF_NAME" \
+          || echo "::warning::failed to delete tag $GITHUB_REF_NAME"

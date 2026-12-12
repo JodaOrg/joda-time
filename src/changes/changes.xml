@@ -8,7 +8,7 @@
   <body>
 
     <!-- types are add, fix, remove, update -->
-    <release version="2.15.2" date="UNRELEASED" description="v2.15.2">
+    <release version="2.15.2" date="2026-12-12" description="v2.15.2">
       <action dev="Keerthana-64" type="fix">
         Avoid dodgy time-zone data from accessing incorrect directories.
         Fixes #852.

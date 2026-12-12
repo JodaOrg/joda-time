@@ -12,20 +12,23 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: read  # overridden by job-level permissions below
 
 jobs:
   build:
     permissions:
+      contents: read  # job-level permissions replace the workflow-level block, so repeat it here
       security-events: write  # for github/codeql-action
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout
-      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  #v4.2.2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
     - name: Set up JDK
-      uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12  #v4.7.0
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         java-version: 8
         distribution: 'temurin'
@@ -45,7 +48,7 @@ jobs:
 
     #------------------------------------------------------------------------
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@70df9def86d22bf0ea4e7f8b956e7b92e7c1ea22  #codeql-bundle-v2.20.7
+      uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
       with:
         languages: java
 
@@ -54,4 +57,4 @@ jobs:
         mvn install site
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@70df9def86d22bf0ea4e7f8b956e7b92e7c1ea22  #codeql-bundle-v2.20.7
+      uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4

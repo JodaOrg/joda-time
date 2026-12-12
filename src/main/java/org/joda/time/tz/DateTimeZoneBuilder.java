@@ -200,7 +200,7 @@ public class DateTimeZoneBuilder {
         case 2:
             // Form 10 (38 bits effective precision)
             long w = (((long)v) << (64 - 6)) >> (64 - 38);
-            w |= (in.readUnsignedByte()) << 24;
+            w |= ((long) in.readUnsignedByte()) << 24;
             w |= (in.readUnsignedByte()) << 16;
             w |= (in.readUnsignedByte()) << 8;
             w |= (in.readUnsignedByte());

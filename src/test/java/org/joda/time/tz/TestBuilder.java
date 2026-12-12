@@ -17,6 +17,8 @@ package org.joda.time.tz;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 
 import junit.framework.TestCase;
@@ -300,6 +302,28 @@ public class TestBuilder extends TestCase {
         DateTimeZone tz = DateTimeZoneBuilder.readFrom(in, id);
         assertEquals(id, tz.getID());
         return tz;
+    }
+
+    public void testMillisEncodingSecondsForm() throws IOException {
+        // the seconds form carries 38 bits, so the top 6 bits have to survive
+        // a value that has bit 31 set
+        assertEquals(2147483648000L, millisRoundTrip(2147483648000L));  // 2038-01-19T03:14:08Z
+        assertEquals(2208988808000L, millisRoundTrip(2208988808000L));  // 2040-01-01T00:00:08Z
+        assertEquals(-6442450936000L, millisRoundTrip(-6442450936000L));  // 1765-11-05T14:17:44Z
+        // values with bit 31 clear
+        assertEquals(1000L, millisRoundTrip(1000L));
+        assertEquals(-1000L, millisRoundTrip(-1000L));
+        assertEquals(2147483639000L, millisRoundTrip(2147483639000L));
+    }
+
+    private static long millisRoundTrip(long millis) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        DataOutputStream dout = new DataOutputStream(out);
+        DateTimeZoneBuilder.writeMillis(dout, millis);
+        dout.flush();
+        assertEquals(5, out.size());  // ensure the seconds form is under test
+        return DateTimeZoneBuilder.readMillis(
+            new DataInputStream(new ByteArrayInputStream(out.toByteArray())));
     }
 
     public void testFixed() throws IOException {

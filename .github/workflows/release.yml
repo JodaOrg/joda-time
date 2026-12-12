@@ -3,7 +3,9 @@ name: Release
 on:
   push:
     tags:
-      - 'release[0-9]*'
+      - 'release'
+      - 'release[0-9]'
+      - 'release[0-9][0-9]'
   workflow_dispatch:
 
 permissions:

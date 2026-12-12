@@ -3,7 +3,9 @@ name: Website
 on:
   push:
     tags:
-      - 'website[0-9]*'
+      - 'website'
+      - 'website[0-9]'
+      - 'website[0-9][0-9]'
   workflow_dispatch:
 
 permissions:

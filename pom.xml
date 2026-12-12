@@ -8,7 +8,7 @@
   <artifactId>joda-time</artifactId>
   <packaging>jar</packaging>
   <name>Joda-Time</name>
-  <version>2.15.0</version>
+  <version>2.15.1</version>
   <description>Date and time library to replace JDK date handling</description>
   <url>https://www.joda.org/joda-time/</url>
 
@@ -205,6 +205,10 @@
     </contributor>
     <contributor>
       <name>Ashish Katyal</name>
+    </contributor>
+    <contributor>
+      <name>Keerthana-64</name>
+      <url>https://github.com/Keerthana-64</url>
     </contributor>
     <contributor>
       <name>Kurt Alfred Kluever</name>
@@ -1119,6 +1123,6 @@
     <!-- Other properties -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <tz.database.version>2026egtz</tz.database.version>
+    <tz.database.version>2026fgtz</tz.database.version>
   </properties>
 </project>

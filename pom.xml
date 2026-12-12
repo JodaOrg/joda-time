@@ -1082,7 +1082,7 @@
   <!-- ==================================================================== -->
   <properties>
     <!-- Dependencies -->
-    <joda-convert.version>1.9.2</joda-convert.version>
+    <joda-convert.version>3.0.1</joda-convert.version>
     <junit.version>3.8.2</junit.version>
 
     <!-- Common control parameters -->

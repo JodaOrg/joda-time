@@ -23,6 +23,7 @@ import junit.framework.TestSuite;
 
 import org.joda.time.chrono.CopticChronology;
 import org.joda.time.chrono.ISOChronology;
+import org.joda.time.chrono.IslamicChronology;
 
 /**
  * This class is a JUnit test for Duration.
@@ -903,6 +904,40 @@ public class TestPeriod_Constructors extends TestCase {
             new Period(dt1, dt2);
             fail();
         } catch (IllegalArgumentException ex) {}
+    }
+
+    public void testConstructorPartialDayOfYear366() {
+        Partial start = new Partial(DateTimeFieldType.dayOfYear(), 200);
+        Partial end = new Partial(DateTimeFieldType.dayOfYear(), 366);
+        assertEquals(Period.months(5).plusWeeks(1).plusDays(6), new Period(start, end));
+        assertEquals(166, new Period(start, end, PeriodType.days()).getDays());
+        assertEquals(-166, new Period(end, start, PeriodType.days()).getDays());
+        assertEquals(Period.ZERO, new Period(end, end));
+    }
+
+    public void testConstructorPartialDayOfYear366WithTime() {
+        Partial start = new Partial(DateTimeFieldType.dayOfYear(), 365).with(DateTimeFieldType.hourOfDay(), 23);
+        Partial end = new Partial(DateTimeFieldType.dayOfYear(), 366).with(DateTimeFieldType.hourOfDay(), 1);
+        assertEquals(Period.hours(2), new Period(start, end));
+        assertEquals(Period.hours(-2), new Period(end, start));
+    }
+
+    public void testConstructorPartialDayOfYearWithoutLeapDay() {
+        Partial start = new Partial(DateTimeFieldType.dayOfYear(), 1);
+        Partial end = new Partial(DateTimeFieldType.dayOfYear(), 60);
+        assertEquals(Period.months(2), new Period(start, end));
+    }
+
+    public void testConstructorPartialDayOfYearOtherChronologies() {
+        Chronology coptic = CopticChronology.getInstanceUTC();
+        Partial start = new Partial(DateTimeFieldType.dayOfYear(), 365, coptic);
+        Partial end = new Partial(DateTimeFieldType.dayOfYear(), 366, coptic);
+        assertEquals(Period.days(1), new Period(start, end));
+
+        Chronology islamic = IslamicChronology.getInstanceUTC();
+        start = new Partial(DateTimeFieldType.dayOfYear(), 354, islamic);
+        end = new Partial(DateTimeFieldType.dayOfYear(), 355, islamic);
+        assertEquals(Period.days(1), new Period(start, end));
     }
 
     //-----------------------------------------------------------------------

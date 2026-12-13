@@ -18,6 +18,7 @@ package org.joda.time.base;
 import java.io.Serializable;
 
 import org.joda.time.Chronology;
+import org.joda.time.DateTimeFieldType;
 import org.joda.time.DateTimeUtils;
 import org.joda.time.Duration;
 import org.joda.time.DurationFieldType;
@@ -179,7 +180,16 @@ public abstract class BasePeriod
             }
             iType = checkPeriodType(type);
             Chronology chrono = DateTimeUtils.getChronology(start.getChronology()).withUTC();
-            iValues = chrono.get(this, chrono.set(start, 0L), chrono.set(end, 0L));
+            long base = 0L;
+            if (start.size() > 0 && start.getFieldType(0) == DateTimeFieldType.dayOfYear()) {
+                // Keep the epoch year when possible as it affects the number of whole months.
+                // All built-in calendars have a leap year in the four years starting at the epoch.
+                int day = Math.max(start.getValue(0), end.getValue(0));
+                for (int i = 1; i < 4 && day > chrono.dayOfYear().getMaximumValue(base); i++) {
+                    base = chrono.years().add(0L, i);
+                }
+            }
+            iValues = chrono.get(this, chrono.set(start, base), chrono.set(end, base));
         }
     }
 

@@ -15,7 +15,9 @@
  */
 package org.joda.time.format;
 
+import java.lang.reflect.Field;
 import java.util.Locale;
+import java.util.Map;
 
 import org.joda.time.Period;
 
@@ -907,6 +909,24 @@ public class TestPeriodFormat extends TestCase {
     public void test_wordBasedWithLocale_localeValue() {
         PeriodFormatter pf = PeriodFormat.wordBased(FR);
         assertEquals(FR, pf.getLocale());
+    }
+
+    //-----------------------------------------------------------------------
+    public void testWordBasedCacheIsBounded() throws Exception {
+        Field limitField = PeriodFormat.class.getDeclaredField("CACHE_SIZE");
+        limitField.setAccessible(true);
+        int limit = ((Integer) limitField.get(null)).intValue();
+        Field cacheField = PeriodFormat.class.getDeclaredField("FORMATTERS");
+        cacheField.setAccessible(true);
+        Map<?, ?> cache = (Map<?, ?>) cacheField.get(null);
+
+        Period p = Period.days(2).withHours(5);
+        for (int i = 0; i < limit + 100; i++) {
+            PeriodFormatter pf = PeriodFormat.wordBased(new Locale("en", "US", "C" + i));
+            assertEquals("2 days and 5 hours", pf.print(p));
+        }
+
+        assertTrue(cache.size() <= limit);
     }
 
     //-----------------------------------------------------------------------

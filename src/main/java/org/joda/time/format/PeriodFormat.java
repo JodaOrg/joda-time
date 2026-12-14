@@ -48,6 +48,10 @@ public class PeriodFormat {
      */
     private static final String BUNDLE_NAME = "org.joda.time.format.messages";
     /**
+     * Maximum size of the formatter cache.
+     */
+    private static final int CACHE_SIZE = 500;
+    /**
      * The created formatters.
      */
     private static final ConcurrentMap<Locale, PeriodFormatter> FORMATTERS = new ConcurrentHashMap<Locale, PeriodFormatter>();
@@ -205,9 +209,13 @@ public class PeriodFormat {
         if (pf == null) {
             DynamicWordBased dynamic = new DynamicWordBased(buildWordBased(locale));
             pf = new PeriodFormatter(dynamic, dynamic, locale, null);
-            PeriodFormatter existing = FORMATTERS.putIfAbsent(locale, pf);
-            if (existing != null) {
-                pf = existing;
+            if (FORMATTERS.size() < CACHE_SIZE) {
+                // the size check is not locked against concurrent access,
+                // but is accepted to be slightly off in contention scenarios.
+                PeriodFormatter existing = FORMATTERS.putIfAbsent(locale, pf);
+                if (existing != null) {
+                    pf = existing;
+                }
             }
         }
         return pf;

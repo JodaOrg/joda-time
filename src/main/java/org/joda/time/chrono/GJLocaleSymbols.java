@@ -33,6 +33,9 @@ import org.joda.time.IllegalFieldValueException;
  */
 class GJLocaleSymbols {
 
+    /** Maximum size of the symbols cache. */
+    private static final int CACHE_SIZE = 500;
+
     private static ConcurrentMap<Locale, GJLocaleSymbols> cCache = new ConcurrentHashMap<Locale, GJLocaleSymbols>();
 
     /**
@@ -48,9 +51,13 @@ class GJLocaleSymbols {
         GJLocaleSymbols symbols = cCache.get(locale);
         if (symbols == null) {
             symbols = new GJLocaleSymbols(locale);
-            GJLocaleSymbols oldSymbols = cCache.putIfAbsent(locale, symbols);
-            if (oldSymbols != null) {
-                symbols = oldSymbols;
+            if (cCache.size() < CACHE_SIZE) {
+                // the size check is not locked against concurrent access,
+                // but is accepted to be slightly off in contention scenarios.
+                GJLocaleSymbols oldSymbols = cCache.putIfAbsent(locale, symbols);
+                if (oldSymbols != null) {
+                    symbols = oldSymbols;
+                }
             }
         }
         return symbols;

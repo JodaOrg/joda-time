@@ -18,6 +18,7 @@ package org.joda.time.convert;
 import org.joda.time.Chronology;
 import org.joda.time.DateTimeUtils;
 import org.joda.time.DateTimeZone;
+import org.joda.time.LocalDateTime;
 import org.joda.time.ReadablePartial;
 
 /**
@@ -88,6 +89,12 @@ class ReadablePartialConverter extends AbstractConverter
     @Override
     public int[] getPartialValues(ReadablePartial fieldSource, Object object, Chronology chrono) {
         ReadablePartial input = (ReadablePartial) object;
+        if (input instanceof LocalDateTime && fieldSource instanceof LocalDateTime
+                && input.getChronology().equals(chrono.withUTC())) {
+            // These fields already represent a valid instant, even in a partial year
+            // beyond the chronology's range of fully representable years.
+            return ((LocalDateTime) input).getValues();
+        }
         int size = fieldSource.size();
         int[] values = new int[size];
         for (int i = 0; i < size; i++) {

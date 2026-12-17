@@ -30,6 +30,7 @@ import org.joda.time.DateTimeField;
 import org.joda.time.DateTimeFieldType;
 import org.joda.time.DateTimeUtils;
 import org.joda.time.DateTimeZone;
+import org.joda.time.LocalDateTime;
 import org.joda.time.MutableDateTime;
 import org.joda.time.MutableDateTime.Property;
 import org.joda.time.ReadablePartial;
@@ -1811,7 +1812,15 @@ public class DateTimeFormatterBuilder {
         public void printTo(Appendable appendable, ReadablePartial partial, Locale locale) throws IOException {
             // removed check whether field is supported, as input field is typically
             // secondOfDay which is unsupported by TimeOfDay
-            long millis = partial.getChronology().set(partial, 0L);
+            long millis;
+            if (partial instanceof LocalDateTime) {
+                // Setting the year on the epoch can reject a representable boundary date.
+                LocalDateTime dateTime = (LocalDateTime) partial;
+                millis = dateTime.getChronology().getDateTimeMillis(dateTime.getYear(),
+                        dateTime.getMonthOfYear(), dateTime.getDayOfMonth(), dateTime.getMillisOfDay());
+            } else {
+                millis = partial.getChronology().set(partial, 0L);
+            }
             printTo(appendable, millis, partial.getChronology());
         }
 

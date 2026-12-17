@@ -1078,6 +1078,20 @@ public class TestLocalDateTime_Basics extends TestCase {
     }
 
     //-----------------------------------------------------------------------
+    public void testToString_millisecondLimits() {
+        assertEquals("292278994-08-17T07:12:55.807",
+                new LocalDateTime(Long.MAX_VALUE, DateTimeZone.UTC).toString());
+        assertEquals("-292275055-05-16T16:47:04.192",
+                new LocalDateTime(Long.MIN_VALUE, DateTimeZone.UTC).toString());
+    }
+
+    public void testCopy_millisecondLimits() {
+        LocalDateTime latest = new LocalDateTime(Long.MAX_VALUE, DateTimeZone.UTC);
+        assertEquals(latest, new LocalDateTime(latest));
+        LocalDateTime earliest = new LocalDateTime(Long.MIN_VALUE, DateTimeZone.UTC);
+        assertEquals(earliest, new LocalDateTime(earliest));
+    }
+
     public void testToString_String() {
         LocalDateTime test = new LocalDateTime(2002, 6, 9, 10, 20, 30, 40);
         assertEquals("2002 10", test.toString("yyyy HH"));

@@ -154,10 +154,6 @@
       <item name="Money" href="https://www.joda.org/joda-money/"/>
     </menu>
 
-    <menu name="For Enterprise">
-      <item name="Tidelift" href="enterprise.html"/>
-    </menu>
-
     <menu name="Reports" ref="reports"/>
   </body>
 </project>

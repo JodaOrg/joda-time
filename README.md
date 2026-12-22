@@ -39,7 +39,6 @@ public String getBirthMonthText(LocalDate dateOfBirth) {
 
 Joda-Time is licensed under the business-friendly [Apache 2.0 licence](https://www.joda.org/joda-time/licenses.html).
 
-![Tidelift dependency check](https://tidelift.com/badges/github/JodaOrg/joda-time)
 [![CII Best Practices](https://bestpractices.coreinfrastructure.org/projects/6310/badge)](https://bestpractices.coreinfrastructure.org/projects/6310)
 
 
@@ -85,16 +84,6 @@ Other related projects:
 - https://www.joda.org/joda-time/related.html
 
 
-### For enterprise
-Available as part of the Tidelift Subscription.
-
-Joda and the maintainers of thousands of other packages are working with Tidelift to deliver one enterprise subscription that covers all of the open source you use.
-
-If you want the flexibility of open source and the confidence of commercial-grade software, this is for you.
-
-[Learn more](https://tidelift.com/subscription/pkg/maven-joda-time-joda-time?utm_source=maven-joda-time-joda-time&utm_medium=github)
-
-
 ### Support
 Please use [Stack Overflow](https://stackoverflow.com/questions/tagged/jodatime) for general usage questions.
 GitHub [issues](https://github.com/JodaOrg/joda-time/issues) and [pull requests](https://github.com/JodaOrg/joda-time/pulls)
@@ -102,8 +91,7 @@ should be used when you want to help advance the project.
 
 Any donations to support the project are accepted via [OpenCollective](https://opencollective.com/joda).
 
-To report a security vulnerability, please use the [Tidelift security contact](https://tidelift.com/security).
-Tidelift will coordinate the fix and disclosure.
+To report a security vulnerability, please email "security" at the domain name of this page.
 
 
 ### Development and Contributions

@@ -203,4 +203,36 @@ public class TestISOPeriodFormatParsing extends TestCase {
         } catch (IllegalArgumentException ex) {}
     }
 
+    //-----------------------------------------------------------------------
+    public void testParseAlternate() {
+        PeriodFormatter parser = ISOPeriodFormat.alternate();
+        Period p = parser.parsePeriod("P00010204T050607.008");
+        assertEquals(new Period(1, 2, 0, 4, 5, 6, 7, 8), p);
+        p = parser.parsePeriod("P00010204T050607");
+        assertEquals(new Period(1, 2, 0, 4, 5, 6, 7, 0), p);
+        p = parser.parsePeriod("P00000000T000000");
+        assertEquals(new Period(0, 0, 0, 0, 0, 0, 0, 0), p);
+    }
+
+    public void testParseAlternateRoundTrip() {
+        PeriodFormatter formatter = ISOPeriodFormat.alternate();
+        Period p = new Period(12, 11, 0, 30, 23, 59, 58, 999);
+        assertEquals(p, formatter.parsePeriod(formatter.print(p)));
+    }
+
+    //-----------------------------------------------------------------------
+    public void testParseAlternateWithWeeks() {
+        PeriodFormatter parser = ISOPeriodFormat.alternateWithWeeks();
+        Period p = parser.parsePeriod("P0001W0204T050607.008");
+        assertEquals(new Period(1, 0, 2, 4, 5, 6, 7, 8), p);
+        p = parser.parsePeriod("P0000W0000T000000");
+        assertEquals(new Period(0, 0, 0, 0, 0, 0, 0, 0), p);
+    }
+
+    public void testParseAlternateWithWeeksRoundTrip() {
+        PeriodFormatter formatter = ISOPeriodFormat.alternateWithWeeks();
+        Period p = new Period(12, 0, 51, 6, 23, 59, 58, 999);
+        assertEquals(p, formatter.parsePeriod(formatter.print(p)));
+    }
+
 }

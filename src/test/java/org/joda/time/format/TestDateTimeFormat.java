@@ -15,7 +15,9 @@
  */
 package org.joda.time.format;
 
+import java.lang.reflect.Field;
 import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
 
 import junit.framework.TestCase;
@@ -1170,6 +1172,46 @@ public class TestDateTimeFormat extends TestCase {
         DateTime parsed = dateFormatter.parseDateTime("01:02 Z");
         assertEquals(1, parsed.getHourOfDay());
         assertEquals(2, parsed.getMinuteOfHour());
+    }
+
+    //-----------------------------------------------------------------------
+    public void testLocaleCachesAreBounded() throws Exception {
+        Class<?> symbols = Class.forName("org.joda.time.chrono.GJLocaleSymbols");
+        Class<?> style = Class.forName("org.joda.time.format.DateTimeFormat$StyleFormatter");
+        Class<?> text = Class.forName("org.joda.time.format.DateTimeFormatterBuilder$TextField");
+        NameProvider names = DateTimeZone.getNameProvider();
+        assertTrue(names instanceof DefaultNameProvider);
+        int limit = cacheLimit(symbols);
+        assertEquals(limit, cacheLimit(style));
+        assertEquals(limit, cacheLimit(text));
+        assertEquals(limit, cacheLimit(DefaultNameProvider.class));
+
+        DateTime dt = new DateTime(2007, 6, 23, 1, 2, 0, 0, LONDON);
+        for (int i = 0; i < limit + 100; i++) {
+            Locale locale = new Locale("en", "US", "C" + i);
+            assertEquals("June", DateTimeFormat.forPattern("MMMM").withLocale(locale).print(dt));
+            assertEquals(6, DateTimeFormat.forPattern("MMMM").withLocale(locale)
+                    .parseDateTime("June").getMonthOfYear());
+            assertEquals("BST", DateTimeFormat.forPattern("zzz").withLocale(locale).print(dt));
+            DateTimeFormat.mediumDateTime().withLocale(locale).print(dt);
+        }
+
+        assertTrue(cacheSize(symbols, null, "cCache") <= limit);
+        assertTrue(cacheSize(style, null, "cCache") <= limit);
+        assertTrue(cacheSize(text, null, "cParseCache") <= limit);
+        assertTrue(cacheSize(DefaultNameProvider.class, names, "iByLocaleCache2") <= limit);
+    }
+
+    private static int cacheLimit(Class<?> cls) throws Exception {
+        Field field = cls.getDeclaredField("CACHE_SIZE");
+        field.setAccessible(true);
+        return ((Integer) field.get(null)).intValue();
+    }
+
+    private static int cacheSize(Class<?> cls, Object instance, String name) throws Exception {
+        Field field = cls.getDeclaredField(name);
+        field.setAccessible(true);
+        return ((Map<?, ?>) field.get(instance)).size();
     }
 
     //-----------------------------------------------------------------------

@@ -33,6 +33,9 @@ import org.joda.time.DateTimeUtils;
  */
 @SuppressWarnings("unchecked")
 public class DefaultNameProvider implements NameProvider {
+    /** Maximum number of locales held in each cache. */
+    private static final int CACHE_SIZE = 500;
+
     // locale -> (id -> (nameKey -> [shortName, name]))
     private HashMap<Locale, Map<String, Map<String, Object>>> iByLocaleCache = createCache();
     private HashMap<Locale, Map<String, Map<Boolean, Object>>> iByLocaleCache2 = createCache();
@@ -60,7 +63,10 @@ public class DefaultNameProvider implements NameProvider {
 
         Map<String, Map<String, Object>> byIdCache = iByLocaleCache.get(locale);
         if (byIdCache == null) {
-            iByLocaleCache.put(locale, byIdCache = createCache());
+            byIdCache = createCache();
+            if (iByLocaleCache.size() < CACHE_SIZE) {
+                iByLocaleCache.put(locale, byIdCache);
+            }
         }
 
         Map<String, Object> byNameKeyCache = byIdCache.get(id);
@@ -122,7 +128,10 @@ public class DefaultNameProvider implements NameProvider {
 
         Map<String, Map<Boolean, Object>> byIdCache = iByLocaleCache2.get(locale);
         if (byIdCache == null) {
-            iByLocaleCache2.put(locale, byIdCache = createCache());
+            byIdCache = createCache();
+            if (iByLocaleCache2.size() < CACHE_SIZE) {
+                iByLocaleCache2.put(locale, byIdCache);
+            }
         }
 
         Map<Boolean, Object> byNameKeyCache = byIdCache.get(id);

@@ -787,6 +787,9 @@ public class DateTimeFormat {
     static class StyleFormatter
             implements InternalPrinter, InternalParser {
 
+        /** Maximum size of the style formatter cache. */
+        private static final int CACHE_SIZE = 500;
+
         private static final ConcurrentHashMap<StyleFormatterCacheKey, DateTimeFormatter> cCache = new ConcurrentHashMap<StyleFormatterCacheKey, DateTimeFormatter>();
         
         private final int iDateStyle;
@@ -831,9 +834,13 @@ public class DateTimeFormat {
             DateTimeFormatter f = cCache.get(key);
             if (f == null) {
                 f = DateTimeFormat.forPattern(getPattern(locale));
-                DateTimeFormatter oldFormatter = cCache.putIfAbsent(key, f);
-                if (oldFormatter != null) {
-                    f = oldFormatter;
+                if (cCache.size() < CACHE_SIZE) {
+                    // the size check is not locked against concurrent access,
+                    // but is accepted to be slightly off in contention scenarios.
+                    DateTimeFormatter oldFormatter = cCache.putIfAbsent(key, f);
+                    if (oldFormatter != null) {
+                        f = oldFormatter;
+                    }
                 }
             }
             return f;

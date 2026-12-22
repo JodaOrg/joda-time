@@ -1661,6 +1661,9 @@ public class DateTimeFormatterBuilder {
     static class TextField
             implements InternalPrinter, InternalParser {
 
+        /** Maximum size of the parse cache. */
+        private static final int CACHE_SIZE = 500;
+
         private static Map<Locale, Map<DateTimeFieldType, Object[]>> cParseCache =
                     new ConcurrentHashMap<Locale, Map<DateTimeFieldType, Object[]>>();
         private final DateTimeFieldType iFieldType;
@@ -1730,7 +1733,11 @@ public class DateTimeFormatterBuilder {
             Map<DateTimeFieldType, Object[]> innerMap = cParseCache.get(locale);
             if (innerMap == null) {
                 innerMap = new ConcurrentHashMap<DateTimeFieldType, Object[]>();
-                cParseCache.put(locale, innerMap);
+                if (cParseCache.size() < CACHE_SIZE) {
+                    // the size check is not locked against concurrent access,
+                    // but is accepted to be slightly off in contention scenarios.
+                    cParseCache.put(locale, innerMap);
+                }
             }
             Object[] array = innerMap.get(iFieldType);
             if (array == null) {

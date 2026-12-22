@@ -2290,9 +2290,7 @@ public final class DateTime
                 return setCopy(getMaximumValue());
             } catch (RuntimeException ex) {
                 if (IllegalInstantException.isIllegalInstant(ex)) {
-                    // adding MILLIS_PER_DAY is not perfect, but will work in almost all situations
-                    long beforeGap = getChronology().getZone().previousTransition(getMillis() + DateTimeConstants.MILLIS_PER_DAY);
-                    return new DateTime(beforeGap, getChronology());
+                    return new DateTime(gapStartInstant(getMaximumValue()) - 1, getChronology());
                 }
                 throw ex;
             }
@@ -2319,12 +2317,28 @@ public final class DateTime
                 return setCopy(getMinimumValue());
             } catch (RuntimeException ex) {
                 if (IllegalInstantException.isIllegalInstant(ex)) {
-                    // subtracting MILLIS_PER_DAY is not perfect, but will work in almost all situations
-                    long afterGap = getChronology().getZone().nextTransition(getMillis() - DateTimeConstants.MILLIS_PER_DAY);
-                    return new DateTime(afterGap, getChronology());
+                    return new DateTime(gapStartInstant(getMinimumValue()), getChronology());
                 }
                 throw ex;
             }
+        }
+        
+        /**
+         * Finds the instant at which the daylight savings time gap holding the
+         * local time of this field set to the specified value begins.
+         * <p>
+         * The value must be one that {@link #setCopy(int)} rejected with an
+         * {@link IllegalInstantException}, which means the local time it selects
+         * lies inside a gap.
+         * 
+         * @param value  the value the field was set to
+         * @return the instant the gap starts at
+         */
+        private long gapStartInstant(int value) {
+            DateTimeZone zone = getChronology().getZone();
+            DateTimeField localField = getFieldType().getField(getChronology().withUTC());
+            long localMillis = localField.set(zone.convertUTCToLocal(iInstant.getMillis()), value);
+            return zone.previousTransition(zone.convertLocalToUTC(localMillis, false)) + 1;
         }
         
         //-----------------------------------------------------------------------

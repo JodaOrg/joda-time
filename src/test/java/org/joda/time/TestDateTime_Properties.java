@@ -654,6 +654,13 @@ public class TestDateTime_Properties extends TestCase {
         assertEquals("1926-04-17T22:59:59.999Z", test.toString());
     }
 
+    public void testPropertyWithMaximumValueDayOfMonthDSTGap() {
+        DateTimeZone berlin = DateTimeZone.forID("Europe/Berlin");
+        DateTime dt = new DateTime(1916, 4, 1, 23, 59, 59, 999, berlin);  // DST gap 23:00 to 00:00 on the 30th
+        DateTime test = dt.dayOfMonth().withMaximumValue();
+        assertEquals("1916-04-30T22:59:59.999+01:00", test.toString());
+    }
+
     public void testPropertyWithMinimumValueDayOfMonth() {
         DateTime test = new DateTime(2004, 6, 9, 0, 0, 0, 0);
         DateTime copy = test.dayOfMonth().withMinimumValue();
@@ -666,6 +673,13 @@ public class TestDateTime_Properties extends TestCase {
         DateTime dt = new DateTime(2001, 4, 20, 18, 0, 0, 0, gaza);  // DST gap 00:00 to 01:00
         DateTime test = dt.millisOfDay().withMinimumValue();
         assertEquals("2001-04-20T01:00:00.000+03:00", test.toString());
+    }
+
+    public void testPropertyWithMinimumValueDayOfMonthDSTGap() {
+        DateTimeZone paris = DateTimeZone.forID("Europe/Paris");
+        DateTime dt = new DateTime(1919, 3, 31, 23, 0, 0, 0, paris);  // DST gap 23:00 to 00:00 on the 1st
+        DateTime test = dt.dayOfMonth().withMinimumValue();
+        assertEquals("1919-03-02T00:00:00.000+01:00", test.toString());
     }
 
     public void testPropertyCompareToDayOfMonth() {

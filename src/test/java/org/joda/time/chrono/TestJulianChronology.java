@@ -142,6 +142,23 @@ public class TestJulianChronology extends TestCase {
         assertSame(JulianChronology.getInstance(PARIS), JulianChronology.getInstanceUTC().withZone(PARIS));
     }
 
+    public void testWithUTC_minDaysInFirstWeek() {
+        assertSame(JulianChronology.getInstance(DateTimeZone.UTC, 2), JulianChronology.getInstance(TOKYO, 2).withUTC());
+        assertSame(JulianChronology.getInstance(DateTimeZone.UTC, 2), JulianChronology.getInstance(DateTimeZone.UTC, 2).withUTC());
+    }
+
+    public void testWithZone_minDaysInFirstWeek() {
+        assertSame(JulianChronology.getInstance(PARIS, 2), JulianChronology.getInstance(TOKYO, 2).withZone(PARIS));
+        assertSame(JulianChronology.getInstance(LONDON, 2), JulianChronology.getInstance(DateTimeZone.UTC, 2).withZone(null));
+    }
+
+    public void testMinDaysInFirstWeekUsedByZonedChronology() {
+        Chronology chrono = JulianChronology.getInstance(TOKYO, 2);
+        DateTime dt = new DateTime(2017, 1, 9, 12, 0, DateTimeZone.UTC).withChronology(chrono);
+        assertEquals(2017, dt.getWeekyear());
+        assertEquals(1, dt.getWeekOfWeekyear());
+    }
+
     public void testToString() {
         assertEquals("JulianChronology[Europe/London]", JulianChronology.getInstance(LONDON).toString());
         assertEquals("JulianChronology[Asia/Tokyo]", JulianChronology.getInstance(TOKYO).toString());

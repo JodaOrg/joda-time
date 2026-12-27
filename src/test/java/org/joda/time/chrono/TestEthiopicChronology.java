@@ -139,6 +139,23 @@ public class TestEthiopicChronology extends TestCase {
         assertSame(EthiopicChronology.getInstance(PARIS), EthiopicChronology.getInstanceUTC().withZone(PARIS));
     }
 
+    public void testWithUTC_minDaysInFirstWeek() {
+        assertSame(EthiopicChronology.getInstance(DateTimeZone.UTC, 2), EthiopicChronology.getInstance(TOKYO, 2).withUTC());
+        assertSame(EthiopicChronology.getInstance(DateTimeZone.UTC, 2), EthiopicChronology.getInstance(DateTimeZone.UTC, 2).withUTC());
+    }
+
+    public void testWithZone_minDaysInFirstWeek() {
+        assertSame(EthiopicChronology.getInstance(PARIS, 2), EthiopicChronology.getInstance(TOKYO, 2).withZone(PARIS));
+        assertSame(EthiopicChronology.getInstance(LONDON, 2), EthiopicChronology.getInstance(DateTimeZone.UTC, 2).withZone(null));
+    }
+
+    public void testMinDaysInFirstWeekUsedByZonedChronology() {
+        Chronology chrono = EthiopicChronology.getInstance(TOKYO, 2);
+        DateTime dt = new DateTime(2015, 9, 7, 12, 0, DateTimeZone.UTC).withChronology(chrono);
+        assertEquals(2008, dt.getWeekyear());
+        assertEquals(1, dt.getWeekOfWeekyear());
+    }
+
     public void testToString() {
         assertEquals("EthiopicChronology[Europe/London]", EthiopicChronology.getInstance(LONDON).toString());
         assertEquals("EthiopicChronology[Asia/Tokyo]", EthiopicChronology.getInstance(TOKYO).toString());

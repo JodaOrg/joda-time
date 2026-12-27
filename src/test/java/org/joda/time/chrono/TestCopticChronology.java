@@ -139,6 +139,23 @@ public class TestCopticChronology extends TestCase {
         assertSame(CopticChronology.getInstance(PARIS), CopticChronology.getInstanceUTC().withZone(PARIS));
     }
 
+    public void testWithUTC_minDaysInFirstWeek() {
+        assertSame(CopticChronology.getInstance(DateTimeZone.UTC, 2), CopticChronology.getInstance(TOKYO, 2).withUTC());
+        assertSame(CopticChronology.getInstance(DateTimeZone.UTC, 2), CopticChronology.getInstance(DateTimeZone.UTC, 2).withUTC());
+    }
+
+    public void testWithZone_minDaysInFirstWeek() {
+        assertSame(CopticChronology.getInstance(PARIS, 2), CopticChronology.getInstance(TOKYO, 2).withZone(PARIS));
+        assertSame(CopticChronology.getInstance(LONDON, 2), CopticChronology.getInstance(DateTimeZone.UTC, 2).withZone(null));
+    }
+
+    public void testMinDaysInFirstWeekUsedByZonedChronology() {
+        Chronology chrono = CopticChronology.getInstance(TOKYO, 2);
+        DateTime dt = new DateTime(2015, 9, 7, 12, 0, DateTimeZone.UTC).withChronology(chrono);
+        assertEquals(1732, dt.getWeekyear());
+        assertEquals(1, dt.getWeekOfWeekyear());
+    }
+
     public void testToString() {
         assertEquals("CopticChronology[Europe/London]", CopticChronology.getInstance(LONDON).toString());
         assertEquals("CopticChronology[Asia/Tokyo]", CopticChronology.getInstance(TOKYO).toString());

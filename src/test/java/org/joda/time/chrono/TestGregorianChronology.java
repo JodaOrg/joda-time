@@ -145,6 +145,23 @@ public class TestGregorianChronology extends TestCase {
         assertSame(GregorianChronology.getInstance(PARIS), GregorianChronology.getInstanceUTC().withZone(PARIS));
     }
 
+    public void testWithUTC_minDaysInFirstWeek() {
+        assertSame(GregorianChronology.getInstance(DateTimeZone.UTC, 2), GregorianChronology.getInstance(TOKYO, 2).withUTC());
+        assertSame(GregorianChronology.getInstance(DateTimeZone.UTC, 2), GregorianChronology.getInstance(DateTimeZone.UTC, 2).withUTC());
+    }
+
+    public void testWithZone_minDaysInFirstWeek() {
+        assertSame(GregorianChronology.getInstance(PARIS, 2), GregorianChronology.getInstance(TOKYO, 2).withZone(PARIS));
+        assertSame(GregorianChronology.getInstance(LONDON, 2), GregorianChronology.getInstance(DateTimeZone.UTC, 2).withZone(null));
+    }
+
+    public void testMinDaysInFirstWeekUsedByZonedChronology() {
+        Chronology chrono = GregorianChronology.getInstance(TOKYO, 2);
+        DateTime dt = new DateTime(2015, 12, 28, 12, 0, DateTimeZone.UTC).withChronology(chrono);
+        assertEquals(2016, dt.getWeekyear());
+        assertEquals(1, dt.getWeekOfWeekyear());
+    }
+
     public void testToString() {
         assertEquals("GregorianChronology[Europe/London]", GregorianChronology.getInstance(LONDON).toString());
         assertEquals("GregorianChronology[Asia/Tokyo]", GregorianChronology.getInstance(TOKYO).toString());

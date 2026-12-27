@@ -186,7 +186,7 @@ public final class EthiopicChronology extends BasicFixedMonthChronology {
      */
     @Override
     public Chronology withUTC() {
-        return INSTANCE_UTC;
+        return getInstance(DateTimeZone.UTC, getMinimumDaysInFirstWeek());
     }
 
     /**
@@ -203,7 +203,7 @@ public final class EthiopicChronology extends BasicFixedMonthChronology {
         if (zone == getZone()) {
             return this;
         }
-        return getInstance(zone);
+        return getInstance(zone, getMinimumDaysInFirstWeek());
     }
 
     //-----------------------------------------------------------------------

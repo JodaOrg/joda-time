@@ -188,7 +188,7 @@ public final class JulianChronology extends BasicGJChronology {
      */
     @Override
     public Chronology withUTC() {
-        return INSTANCE_UTC;
+        return getInstance(DateTimeZone.UTC, getMinimumDaysInFirstWeek());
     }
 
     /**
@@ -205,7 +205,7 @@ public final class JulianChronology extends BasicGJChronology {
         if (zone == getZone()) {
             return this;
         }
-        return getInstance(zone);
+        return getInstance(zone, getMinimumDaysInFirstWeek());
     }
 
     @Override

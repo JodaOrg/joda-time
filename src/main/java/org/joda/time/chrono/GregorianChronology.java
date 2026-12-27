@@ -174,7 +174,7 @@ public final class GregorianChronology extends BasicGJChronology {
      */
     @Override
     public Chronology withUTC() {
-        return INSTANCE_UTC;
+        return getInstance(DateTimeZone.UTC, getMinimumDaysInFirstWeek());
     }
 
     /**
@@ -191,7 +191,7 @@ public final class GregorianChronology extends BasicGJChronology {
         if (zone == getZone()) {
             return this;
         }
-        return getInstance(zone);
+        return getInstance(zone, getMinimumDaysInFirstWeek());
     }
 
     @Override

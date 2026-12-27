@@ -2384,17 +2384,14 @@ public class DateTimeFormatterBuilder {
             int pos = position;
             String prefix = "";
             for (int i = pos; i < matchLen; i++) {
-                if (text.charAt(i) == '/') {
-                    // when a slash is found, determine the prefix, such as "Europe/A" and lookup to get suffixes
-                    prefix = text.subSequence(pos, i + 1).toString();
-                    pos += prefix.length();
-                    String prefixLookup = prefix;
-                    if (i < textLen - 1) {
-                        prefixLookup += text.charAt(i + 1);
-                    }
-                    suffixSet = GROUPED_IDS.get(prefixLookup);
-                    if (suffixSet == null) {
-                        return ~position;
+                if (text.charAt(i) == '/' && i + 1 < textLen) {
+                    // A slash may belong to a later field, so only advance for a known group such as "Europe/A".
+                    String prefixLookup = text.subSequence(pos, i + 2).toString();
+                    List<String> group = GROUPED_IDS.get(prefixLookup);
+                    if (group != null) {
+                        suffixSet = group;
+                        prefix = text.subSequence(pos, i + 1).toString();
+                        pos = i + 1;
                     }
                     break;
                 }

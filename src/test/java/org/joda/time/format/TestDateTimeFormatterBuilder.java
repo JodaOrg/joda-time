@@ -406,6 +406,27 @@ public class TestDateTimeFormatterBuilder extends TestCase {
         }
     }
 
+    public void test_printParseZoneBeforeDateWithSlashes() {
+        DateTimeFormatter f = DateTimeFormat.forPattern("HH:mm ZZZ yyyy/MM/dd");
+        DateTime utc = new DateTime(2007, 3, 4, 12, 30, 0, DateTimeZone.UTC);
+        assertEquals("12:30 UTC 2007/03/04", f.print(utc));
+        assertEquals(utc, f.parseDateTime("12:30 UTC 2007/03/04"));
+
+        DateTime tokyo = utc.withZoneRetainFields(TOKYO);
+        assertEquals(tokyo, f.parseDateTime("12:30 Asia/Tokyo 2007/03/04"));
+    }
+
+    public void test_appendTimeZoneId_trailingSlash() {
+        DateTimeFormatter f = new DateTimeFormatterBuilder().appendTimeZoneId().appendLiteral('/').toFormatter();
+        assertEquals(DateTimeZone.UTC, f.parseDateTime("UTC/").getZone());
+        assertEquals(PARIS, f.parseDateTime("Europe/Paris/").getZone());
+        try {
+            f.parseDateTime("Unknown/");
+            fail();
+        } catch (IllegalArgumentException e) {
+        }
+    }
+
     public void test_printParseZoneTokyo() {
         DateTimeFormatterBuilder bld = new DateTimeFormatterBuilder()
             .appendPattern("yyyy-MM-dd HH:mm ").appendTimeZoneId();

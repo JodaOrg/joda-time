@@ -28,6 +28,7 @@ import org.joda.time.IllegalInstantException;
 import org.joda.time.ReadablePartial;
 import org.joda.time.field.BaseDateTimeField;
 import org.joda.time.field.BaseDurationField;
+import org.joda.time.field.FieldUtils;
 
 /**
  * Wraps another Chronology to add support for time zones.
@@ -347,21 +348,21 @@ public final class ZonedChronology extends AssembledChronology {
         public long add(long instant, int value) {
             int offset = getOffsetToAdd(instant);
             instant = iField.add(instant + offset, value);
-            return instant - (iTimeField ? offset : getOffsetFromLocalToSubtract(instant));
+            return FieldUtils.safeSubtract(instant, iTimeField ? offset : getOffsetFromLocalToSubtract(instant));
         }
 
         @Override
         public long add(long instant, long value) {
             int offset = getOffsetToAdd(instant);
             instant = iField.add(instant + offset, value);
-            return instant - (iTimeField ? offset : getOffsetFromLocalToSubtract(instant));
+            return FieldUtils.safeSubtract(instant, iTimeField ? offset : getOffsetFromLocalToSubtract(instant));
         }
 
         @Override
         public int getDifference(long minuendInstant, long subtrahendInstant) {
             int offset = getOffsetToAdd(subtrahendInstant);
             return iField.getDifference
-                (minuendInstant + (iTimeField ? offset : getOffsetToAdd(minuendInstant)),
+                (FieldUtils.safeAdd(minuendInstant, iTimeField ? offset : getOffsetToAdd(minuendInstant)),
                  subtrahendInstant + offset);
         }
 
@@ -369,7 +370,7 @@ public final class ZonedChronology extends AssembledChronology {
         public long getDifferenceAsLong(long minuendInstant, long subtrahendInstant) {
             int offset = getOffsetToAdd(subtrahendInstant);
             return iField.getDifferenceAsLong
-                (minuendInstant + (iTimeField ? offset : getOffsetToAdd(minuendInstant)),
+                (FieldUtils.safeAdd(minuendInstant, iTimeField ? offset : getOffsetToAdd(minuendInstant)),
                  subtrahendInstant + offset);
         }
 
@@ -487,7 +488,7 @@ public final class ZonedChronology extends AssembledChronology {
             if (iTimeField) {
                 int offset = getOffsetToAdd(instant);
                 long localInstant = iField.add(instant + offset, value);
-                return localInstant - offset;
+                return FieldUtils.safeSubtract(localInstant, offset);
             } else {
                long localInstant = iZone.convertUTCToLocal(instant);
                localInstant = iField.add(localInstant, value);
@@ -500,7 +501,7 @@ public final class ZonedChronology extends AssembledChronology {
             if (iTimeField) {
                 int offset = getOffsetToAdd(instant);
                 long localInstant = iField.add(instant + offset, value);
-                return localInstant - offset;
+                return FieldUtils.safeSubtract(localInstant, offset);
             } else {
                long localInstant = iZone.convertUTCToLocal(instant);
                localInstant = iField.add(localInstant, value);
@@ -513,7 +514,7 @@ public final class ZonedChronology extends AssembledChronology {
             if (iTimeField) {
                 int offset = getOffsetToAdd(instant);
                 long localInstant = iField.addWrapField(instant + offset, value);
-                return localInstant - offset;
+                return FieldUtils.safeSubtract(localInstant, offset);
             } else {
                 long localInstant = iZone.convertUTCToLocal(instant);
                 localInstant = iField.addWrapField(localInstant, value);
@@ -547,7 +548,7 @@ public final class ZonedChronology extends AssembledChronology {
         public int getDifference(long minuendInstant, long subtrahendInstant) {
             int offset = getOffsetToAdd(subtrahendInstant);
             return iField.getDifference
-                (minuendInstant + (iTimeField ? offset : getOffsetToAdd(minuendInstant)),
+                (FieldUtils.safeAdd(minuendInstant, iTimeField ? offset : getOffsetToAdd(minuendInstant)),
                  subtrahendInstant + offset);
         }
 
@@ -555,7 +556,7 @@ public final class ZonedChronology extends AssembledChronology {
         public long getDifferenceAsLong(long minuendInstant, long subtrahendInstant) {
             int offset = getOffsetToAdd(subtrahendInstant);
             return iField.getDifferenceAsLong
-                (minuendInstant + (iTimeField ? offset : getOffsetToAdd(minuendInstant)),
+                (FieldUtils.safeAdd(minuendInstant, iTimeField ? offset : getOffsetToAdd(minuendInstant)),
                  subtrahendInstant + offset);
         }
 
@@ -591,7 +592,7 @@ public final class ZonedChronology extends AssembledChronology {
             if (iTimeField) {
                 int offset = getOffsetToAdd(instant);
                 instant = iField.roundFloor(instant + offset);
-                return instant - offset;
+                return FieldUtils.safeSubtract(instant, offset);
             } else {
                 long localInstant = iZone.convertUTCToLocal(instant);
                 localInstant = iField.roundFloor(localInstant);
@@ -604,7 +605,7 @@ public final class ZonedChronology extends AssembledChronology {
             if (iTimeField) {
                 int offset = getOffsetToAdd(instant);
                 instant = iField.roundCeiling(instant + offset);
-                return instant - offset;
+                return FieldUtils.safeSubtract(instant, offset);
             } else {
                 long localInstant = iZone.convertUTCToLocal(instant);
                 localInstant = iField.roundCeiling(localInstant);

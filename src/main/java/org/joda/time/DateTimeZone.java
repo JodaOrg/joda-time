@@ -1031,6 +1031,10 @@ public abstract class DateTimeZone implements Serializable {
     public long convertLocalToUTC(long instantLocal, boolean strict, long originalInstantUTC) {
         int offsetOriginal = getOffset(originalInstantUTC);
         long instantUTC = instantLocal - offsetOriginal;
+        // If there is a sign change, but the two values have different signs...
+        if ((instantLocal ^ instantUTC) < 0 && (instantLocal ^ offsetOriginal) < 0) {
+            throw new ArithmeticException("Subtracting time zone offset caused overflow");
+        }
         int offsetLocalFromOriginal = getOffset(instantUTC);
         if (offsetLocalFromOriginal == offsetOriginal) {
             return instantUTC;

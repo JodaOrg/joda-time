@@ -245,11 +245,6 @@ public class DividedDateTimeField extends DecoratedDateTimeField {
         return field.roundFloor(field.set(instant, get(instant) * iDivisor));
     }
 
-    @Override
-    public long remainder(long instant) {
-        return set(instant, get(getWrappedField().remainder(instant)));
-    }
-
     /**
      * Returns the divisor applied, in the field's units.
      * 

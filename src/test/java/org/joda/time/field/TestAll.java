@@ -48,6 +48,7 @@ public class TestAll extends TestCase {
         suite.addTest(TestOffsetDateTimeField.suite());
         suite.addTest(TestPreciseDurationDateTimeField.suite());
         suite.addTest(TestPreciseDateTimeField.suite());
+        suite.addTest(TestDividedDateTimeField.suite());
         
         suite.addTest(TestMillisDurationField.suite());
         suite.addTest(TestPreciseDurationField.suite());
